@@ -305,14 +305,14 @@ struct RootView: View {
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
         }
         .onAppear {
-            #if DEBUG
+            #if os(macOS)
             RedesignDemoHarness.configureWindow()
             RedesignDemoHarness.applyNavigation(selection: &selection, expanded: &expandedGroups)
             #endif
         }
         .task {
             await repo.refresh()
-            #if DEBUG
+            #if os(macOS)
             await RedesignDemoHarness.captureAndQuitIfRequested()
             #endif
             // Backup & Sync: on-launch catch-up. Gated on the auto toggle being ON (default OFF). A
@@ -463,8 +463,8 @@ struct RootView: View {
         HStack(spacing: 8) {
             // In-app logo: the open recovery-ring mark so the wordmark reads as a true lockup
             // (README logo system — mark + "NOOP"). Flat gold gradient, low glow per the v3 restraint.
-            BrandMark(size: 22)
-            Text("NOOP")
+            ProductMark(size: 22)
+            Text(ProjectInfo.appName)
                 .font(StrandFont.rounded(20, weight: .bold))
                 .foregroundStyle(StrandPalette.textPrimary)
             Spacer()
@@ -528,7 +528,7 @@ struct RootView: View {
     // its NavigationStack". iOS already wraps each tab in a NavigationStack via RootTabView, so this is
     // macOS-only and leaves iOS untouched (TodayView's `.toolbar` stays on its own view body either way).
     @ViewBuilder private var exploreDetail: some View {
-        #if DEBUG
+        #if os(macOS)
         if let key = RedesignDemoHarness.exploreDetailMetricKey,
            let metric = MetricCatalog.all.first(where: { $0.key == key }) {
             NavigationStack {

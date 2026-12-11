@@ -5,7 +5,7 @@ import UserNotifications
 @main
 struct StrandApp: App {
     init() {
-        #if DEBUG
+        #if os(macOS)
         RedesignDemoHarness.applyLaunchDefaults()
         #endif
         StrandBundledTypography.install()

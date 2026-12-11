@@ -12,7 +12,7 @@ struct ContentView: View {
     @State private var showWhatsNew = false
 
     var body: some View {
-        #if DEBUG
+        #if os(macOS)
         if RedesignDemoHarness.pairingOnly {
             OnboardingWizard(onFinished: { })
                 .onAppear { RedesignDemoHarness.configureWindow() }
@@ -26,7 +26,7 @@ struct ContentView: View {
     }
 
     private var demoGatesBypassed: Bool {
-        #if DEBUG
+        #if os(macOS)
         return RedesignDemoHarness.isActive
         #else
         return false

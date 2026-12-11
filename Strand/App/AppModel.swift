@@ -458,10 +458,9 @@ final class AppModel: ObservableObject {
         // main thread free for SwiftUI during the deep-history pass right after an import / first launch.
         Task(priority: .utility) { [weak self] in
             guard let self else { return }
-            #if DEBUG
-            // DEBUG-only: when launched with `--demo-seed`, populate a deterministic synthetic
-            // dataset so an empty simulator/dev build can walk every screen (verification + marketing
-            // screenshots). No-op in Release (whole seeder is #if DEBUG) and once data already exists.
+            #if os(macOS)
+            // When launched with `--demo-seed`, populate a deterministic synthetic dataset (macOS
+            // staging / Arken marketing captures). No-op once real data exists.
             if RedesignDemoHarness.shouldSeedDemoData, let store = await self.repo.storeHandle() {
                 await AppleDemoSeeder.seedIfRequested(into: store)
                 // Give the demo a plausible strap battery so the Today header badge renders (the live

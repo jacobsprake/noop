@@ -200,7 +200,7 @@ public struct OnboardingWizard: View {
         case .importData: return String(localized: "Continue")
         case .notifications: return String(localized: "Continue")
         case .appearance: return String(localized: "Continue")
-        case .done:       return String(localized: "Enter NOOP")
+        case .done:       return "Enter \(ProjectInfo.appName)"
         }
     }
 
@@ -286,7 +286,7 @@ private struct WelcomeStep: View {
                 // The hero mark — the Engraved titanium BrandMark (open gold ring +
                 // core dot on a brushed-titanium tile). Clean and flat; it draws in
                 // with a calm scale + fade, no glow.
-                BrandMark(size: 120)
+                ProductMark(size: 120)
                     .scaleEffect(appear ? 1 : 0.92)
                     .opacity(appear ? 1 : 0)
                 Text("all your data, none of the cloud")
@@ -333,7 +333,7 @@ private struct WhatItDoesStep: View {
     ]
 
     var body: some View {
-        StepShell(title: String(localized: "What NOOP does"), subtitle: String(localized: "Three quiet promises.")) {
+        StepShell(title: "What \(ProjectInfo.appName) does", subtitle: String(localized: "Three quiet promises.")) {
             VStack(spacing: 14) {
                 ForEach(Array(slides.enumerated()), id: \.element.id) { index, slide in
                     SlideRow(slide: slide, index: index)
@@ -483,10 +483,10 @@ private struct BluetoothStep: View {
                     icon: "lock.fill",
                     tint: StrandPalette.statusPositive,
                     title: String(localized: "Nothing leaves your \(Platform.deviceNoun)"),
-                    message: String(localized: "NOOP talks to your strap directly over Bluetooth Low Energy. There's no server in the middle. The connection is local, and so is every reading it pulls in.")
+                    message: "\(ProjectInfo.appName) talks to your strap directly over Bluetooth Low Energy. There's no server in the middle. The connection is local, and so is every reading it pulls in."
                 )
 
-                Text("When the system prompt appears, choose Allow so NOOP can find your strap.")
+                Text("When the system prompt appears, choose Allow so \(ProjectInfo.appName) can find your strap.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .multilineTextAlignment(.center)
@@ -542,7 +542,7 @@ private struct ScanStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "Find your strap"),
-                  subtitle: live.bonded ? String(localized: "Bonded. You're set.") : String(localized: "Pick your strap below, then tap Scan. NOOP will find it.")) {
+                  subtitle: live.bonded ? String(localized: "Bonded. You're set.") : "Pick your strap below, then tap Scan. \(ProjectInfo.appName) will find it.") {
             VStack(spacing: 24) {
                 PairingConnectionHero(
                     phase: live.bonded ? .connected : (live.connected ? .connecting : (scanning ? .scanning : .scanning)),
@@ -656,7 +656,7 @@ private struct ScanStep: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
 
-                Text("WHOOP straps don't appear in your \(Platform.deviceNoun)'s Bluetooth settings. They advertise on a custom profile that only apps like NOOP can find, so there's nothing to pair there, and you shouldn't try.")
+                Text("WHOOP straps don't appear in your \(Platform.deviceNoun)'s Bluetooth settings. They advertise on a custom profile that only apps like \(ProjectInfo.appName) can find, so there's nothing to pair there, and you shouldn't try.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -972,7 +972,7 @@ private struct NotificationsStep: View {
     private var poseStill: Bool { motion.poseStill(reduceMotion) }
     var body: some View {
         StepShell(title: String(localized: "Stay in the loop"),
-                  subtitle: String(localized: "NOOP can tap your wrist when your \(Platform.deviceNoun) needs you. No glance at the screen required.")) {
+                  subtitle: "\(ProjectInfo.appName) can tap your wrist when your \(Platform.deviceNoun) needs you. No glance at the screen required.") {
             VStack(spacing: 24) {
                 ZStack {
                     Circle()
@@ -998,7 +998,7 @@ private struct NotificationsStep: View {
                     icon: "applewatch.radiowaves.left.and.right",
                     tint: StrandPalette.statusPositive,
                     title: String(localized: "A buzz, not a banner"),
-                    message: String(localized: "NOOP taps your strap so an alert lands on your wrist instead of your screen. No need to reach for it. Everything stays on \(Platform.deviceNounPhrase).")
+                    message: "\(ProjectInfo.appName) taps your strap so an alert lands on your wrist instead of your screen. No need to reach for it. Everything stays on \(Platform.deviceNounPhrase)."
                 )
 
                 VStack(spacing: 12) {
@@ -1011,7 +1011,7 @@ private struct NotificationsStep: View {
                     icon: "applewatch.radiowaves.left.and.right",
                     tint: StrandPalette.statusPositive,
                     title: String(localized: "A buzz, not a banner"),
-                    message: String(localized: "When the \(Platform.deviceNoun) apps you choose send a notification, NOOP taps your strap: Slack, Calendar, Messages, whatever matters. Everything stays on \(Platform.deviceNounPhrase).")
+                    message: "When the \(Platform.deviceNoun) apps you choose send a notification, \(ProjectInfo.appName) taps your strap: Slack, Calendar, Messages, whatever matters. Everything stays on \(Platform.deviceNounPhrase)."
                 )
 
                 VStack(spacing: 12) {
@@ -1056,7 +1056,7 @@ private struct DoneStep: View {
                     Text("Your thread starts here.")
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text("Every beat, every night, every day, woven into one quiet picture of you. Welcome to NOOP.")
+                    Text("Every beat, every night, every day, woven into one quiet picture of you. Welcome to \(ProjectInfo.appName).")
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .multilineTextAlignment(.center)
@@ -1084,7 +1084,7 @@ private struct AppearanceStep: View {
     }
     var body: some View {
         StepShell(title: String(localized: "Make it yours"),
-                  subtitle: String(localized: "Choose how NOOP looks. The whole app updates as you tap. You can change this any time in Settings → Appearance.")) {
+                  subtitle: "Choose how \(ProjectInfo.appName) looks. The whole app updates as you tap. You can change this any time in Settings → Appearance.") {
             VStack(spacing: 28) {
                 Image(systemName: "circle.lefthalf.filled")
                     .font(.system(size: 56, weight: .light))

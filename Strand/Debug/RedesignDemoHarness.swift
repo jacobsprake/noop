@@ -1,4 +1,4 @@
-#if DEBUG && os(macOS)
+#if os(macOS)
 import AppKit
 import CoreGraphics
 import SwiftUI
@@ -98,10 +98,12 @@ enum RedesignDemoHarness {
     UserDefaults.standard.set(Terms.currentVersion, forKey: "noop.acceptedTermsVersion")
     UserDefaults.standard.set(AppChangelog.currentVersion, forKey: "noop.lastSeenChangelogVersion")
     UserDefaults.standard.set(true, forKey: "noop.liquidTodayEnabled")
+    #if DEBUG
     if !CommandLine.arguments.contains("--demo-hour"),
        navigation == .today || navigation == .todayLight {
       DemoDayHarness.pin(hour: 10)
     }
+    #endif
     switch navigation {
     case .todayLight:
       UserDefaults.standard.set(AppearanceMode.light.rawValue, forKey: AppearanceMode.storageKey)
