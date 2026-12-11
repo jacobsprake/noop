@@ -302,8 +302,16 @@ struct LiveView: View {
         card {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: NoopMetrics.space6) {
+                    #if os(macOS)
+                    ZStack {
+                        PremiumLiveBackdrop(tint: StrandPalette.effortColor)
+                        LiveHeartReadout(activeIsWhoop: activeIsWhoop, activeIsOura: activeIsOura, hrMax: model.profile.hrMax, heroScale: 1.08)
+                    }
+                    .frame(minWidth: 300, maxWidth: 380)
+                    #else
                     LiveHeartReadout(activeIsWhoop: activeIsWhoop, activeIsOura: activeIsOura, hrMax: model.profile.hrMax)
                         .frame(minWidth: 260, maxWidth: 340)
+                    #endif
                     Divider().overlay(StrandPalette.hairline)
                     LivePhysiology(activeIsWhoop: activeIsWhoop)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -871,6 +879,8 @@ private struct LiveHeartReadout: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
     let hrMax: Int
+    /// macOS live console enlarges the focal BPM (Mobbin WHOOP live HR).
+    var heroScale: CGFloat = 1
 
     /// Smoothed, spike-filtered live HR from AppModel (median over a short window).
     private var displayHR: Int? { model.bpm }
@@ -906,17 +916,17 @@ private struct LiveHeartReadout: View {
             ZStack {
                 // The live BPM gauge: a liquid vessel that fills to the HR-zone fraction and sloshes.
                 LiquidVessel(value: hrFrac, tint: tint, animated: displayHR != nil)
-                    .frame(width: 210, height: 210)
+                    .frame(width: 210 * heroScale, height: 210 * heroScale)
                 VStack(spacing: 0) {
                     // The big focal HR numeral counts up to the live value (the hero number); a crisp
                     // em-dash while there's no HR yet.
                     if displayHR != nil {
-                        CountUpNumber(value: shown, font: StrandFont.rounded(88, weight: .semibold))
+                        CountUpNumber(value: shown, font: StrandFont.rounded(88 * heroScale, weight: .semibold))
                             .foregroundStyle(tint)
                             .shadow(color: .black.opacity(0.4), radius: 6, y: 1)
                     } else {
                         Text("—")
-                            .font(StrandFont.rounded(88, weight: .semibold))
+                            .font(StrandFont.rounded(88 * heroScale, weight: .semibold))
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
                     Text("bpm")
@@ -932,7 +942,7 @@ private struct LiveHeartReadout: View {
                 }
                 .allowsHitTesting(false)   // taps fall through to the vessel → splash
             }
-            .frame(width: 210, height: 210)
+            .frame(width: 210 * heroScale, height: 210 * heroScale)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(displayHR.map { "Heart rate \($0) beats per minute" } ?? "Heart rate not available")
             Text(signalTrustSummary)

@@ -939,6 +939,21 @@ struct MetricDetailView: View {
         return state.trusted ? state.baseline : nil
     }
 
+    /// Personal typical band for HRV / RHR trend charts (WHOOP-style shaded range).
+    private var personalTypicalRange: ClosedRange<Double>? {
+        let cfg: MetricCfg?
+        switch metric.key {
+        case "hrv": cfg = Baselines.hrvCfg
+        case "rhr": cfg = Baselines.restingHRCfg
+        default: cfg = nil
+        }
+        guard let cfg else { return nil }
+        let state = Baselines.foldHistory(series.map { $0.value }, cfg: cfg)
+        guard state.trusted else { return nil }
+        let half = state.spread / 2
+        return (state.baseline - half)...(state.baseline + half)
+    }
+
     /// Padded value range so the line never sits flush against an axis.
     private func valueRange(_ windowValues: [Double]) -> ClosedRange<Double> {
         let v = windowValues
@@ -1503,6 +1518,7 @@ struct MetricDetailView: View {
                 showsBars: MetricDetailSteps.showsBars(metricKey: metric.key,
                                                        preferredStyleRaw: trendChartStyleRaw),
                 baselineValue: personalBaseline,
+                typicalRange: personalTypicalRange,
                 height: NoopMetrics.chartHeight,
                 valueFormat: { value in
                     isStepsDetail

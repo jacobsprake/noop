@@ -172,7 +172,7 @@ struct NavGroup: Identifiable {
         NavGroup(title: "Today", id: "today", items: [.today]),
         NavGroup(title: "Sleep", id: "sleep", items: [.sleep]),
         NavGroup(title: "Body", id: "body", items: [
-            .workouts, .live, .health, .stress, .intervals, .breathe,
+            .live, .workouts, .health, .stress, .intervals, .breathe,
         ]),
         // S6: the overlapping insight surfaces (Intelligence / What Moves You / Insights / Insights Hub)
         // all collapse under this single Insights group rather than scattering across the flat list.
@@ -235,6 +235,9 @@ struct RootView: View {
                 // `List(.sidebar)` doesn't inset its scroll content for a top safe-area inset, so the
                 // (transparent) lockup floated over the scrolling rows and overlapped "Intelligence".
                 brand
+                #if os(macOS)
+                macQuickDestinations
+                #endif
                 // S1 (#805): collapsible sections instead of 28 flat rows. Each multi-item group is a
                 // DisclosureGroup bound to `expandedGroups`; single-item groups (Today / Sleep) render
                 // their one row directly so there's nothing to expand into. The `NavItem` enum is
@@ -413,6 +416,40 @@ struct RootView: View {
         )
     }
 
+    #if os(macOS)
+    /// Pairing-adjacent destinations surfaced without digging into Data & App (noop-patch / Mobbin).
+    private var macQuickDestinations: some View {
+        HStack(spacing: 8) {
+            macQuickButton(.live, title: "Live", symbol: "waveform.path.ecg")
+            macQuickButton(.devices, title: "Devices", symbol: "badge.plus.radiowaves.right")
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
+    }
+
+    private func macQuickButton(_ item: NavItem, title: LocalizedStringKey, symbol: String) -> some View {
+        Button {
+            selection = item
+            if let g = NavGroup.group(containing: item) { expandedGroups.insert(g.id) }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(StrandFont.caption.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(selection == item ? StrandPalette.accentMuted : StrandPalette.surfaceInset)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(selection == item ? StrandPalette.accent.opacity(0.35) : StrandPalette.hairline,
+                                      lineWidth: 1)
+                }
+        }
+        .buttonStyle(.plain)
+    }
+    #endif
+
     private var brand: some View {
         HStack(spacing: 8) {
             // In-app logo: the open recovery-ring mark so the wordmark reads as a true lockup
@@ -427,7 +464,17 @@ struct RootView: View {
         // over the sidebar's top edge); the lockup sits just below them.
         .padding(.horizontal, 16).padding(.top, 30).padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(StrandPalette.surfaceBase)
+        .background {
+            ZStack(alignment: .topLeading) {
+                StrandPalette.surfaceBase
+                RadialGradient(
+                    colors: [StrandPalette.chargeGlow.opacity(0.14), .clear],
+                    center: .topLeading,
+                    startRadius: 0,
+                    endRadius: 160
+                )
+            }
+        }
     }
 
     @ViewBuilder private var detail: some View {

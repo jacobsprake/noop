@@ -1087,6 +1087,13 @@ struct SettingsView: View {
         )
     }
 
+    private var appearanceModeBinding: Binding<AppearanceMode> {
+        Binding(
+            get: { AppearanceMode.resolve(appearanceRaw) },
+            set: { appearanceRaw = $0.rawValue }
+        )
+    }
+
     private var appearanceCard: some View {
         SettingsSection(
             icon: "circle.lefthalf.filled",
@@ -1170,6 +1177,18 @@ struct SettingsView: View {
                 }
                 #endif
                 rowDivider
+                #if os(macOS)
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Look & themes")
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    PremiumAppearanceModePicker(selection: appearanceModeBinding)
+                    PremiumThemeSwatchRow(selection: themePresetBinding, onApply: { preset in
+                        themePresetBinding.wrappedValue = preset
+                    })
+                }
+                .padding(.vertical, NoopMetrics.space2)
+                #else
                 // Theme presets — one-tap bundles coordinating accent + chart world + backdrop + card
                 // opacity. Derived (no stored value): tweaking any control below flips this to Custom.
                 FormRow(label: "Preset") {
@@ -1195,6 +1214,7 @@ struct SettingsView: View {
                     .tint(StrandPalette.accent)
                     .accessibilityLabel("Theme")
                 }
+                #endif
                 rowDivider   // #79: the segmented rows sat flush against each other (missing separator)
                 FormRow(label: "Chart colours") {
                     // Default = NOOP's clean metric ramps; Classic = the throwback red→amber→green

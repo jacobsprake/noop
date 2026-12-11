@@ -147,6 +147,8 @@ public struct TrendChart: View {
     /// (the default) draws nothing, and the rule rides the chart's own y domain, so a value outside the
     /// plotted range simply falls off it rather than being clamped to an edge it does not sit on.
     public var baselineValue: Double?
+    /// Shaded “typical range” band (WHOOP HRV trend ref 12). Drawn under the series.
+    public var typicalRange: ClosedRange<Double>?
     public var height: CGFloat
     /// Whether hovering reveals a crosshair + tooltip for the nearest point.
     public var showsHover: Bool
@@ -184,6 +186,7 @@ public struct TrendChart: View {
         showsArea: Bool = true,
         showsBars: Bool = false,
         baselineValue: Double? = nil,
+        typicalRange: ClosedRange<Double>? = nil,
         height: CGFloat = 220,
         showsHover: Bool = true,
         valueFormat: @escaping (Double) -> String = { String(Int($0.rounded())) },
@@ -203,6 +206,7 @@ public struct TrendChart: View {
         self.showsArea = showsArea
         self.showsBars = showsBars
         self.baselineValue = baselineValue
+        self.typicalRange = typicalRange
         self.height = height
         self.showsHover = showsHover
         self.valueFormat = valueFormat
@@ -325,6 +329,15 @@ public struct TrendChart: View {
             .foregroundStyle(StrandPalette.textPrimary)
         }
         Chart {
+            if let typicalRange, let xStart = points.first?.date, let xEnd = points.last?.date {
+                RectangleMark(
+                    xStart: .value("Start", xStart),
+                    xEnd: .value("End", xEnd),
+                    yStart: .value("Low", typicalRange.lowerBound),
+                    yEnd: .value("High", typicalRange.upperBound)
+                )
+                .foregroundStyle(StrandPalette.textTertiary.opacity(0.18))
+            }
             if let baselineValue {
                 RuleMark(y: .value("Baseline", baselineValue))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))

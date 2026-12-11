@@ -91,6 +91,20 @@ Package for install (does not touch `~/Downloads`):
 2. **After:** Same routes + preview names; store under `docs/redesign/screenshots/{before,after}/`.
 3. Key frames: Today (empty, calibrating, populated), Live (disconnected, pairing, live HR), Sleep night detail, Trends/HRV, Devices wizard, Settings → Appearance.
 
+## Sidebar routing (full matrix)
+
+See `VISUAL_DIRECTION.md` for locked visuals. Detail routing lives in `RootView.detail`; Coach hidden when `noop.coachEnabled` is false.
+
+| Group | Nav → Primary Swift file |
+| --- | --- |
+| Today | `LiquidTodayView.swift` / `TodayView.swift` |
+| Sleep | `SleepView.swift` |
+| Body | `WorkoutsView`, `LiveView`, `HealthView`, `StressView`, `IntervalTimerView`, `BreathingView` |
+| Insights | `IntelligenceView`, `InsightsHubView`, `CoachView`, `MetricExplorerView`, `CompareView`, `InsightsView`, `LabBookView`, `V5PillarHosts` (Rhythm), `TrendsView` |
+| Data & App | `DevicesView`, `AddDeviceWizard`, `SettingsView`, `TodayCustomizationSheet`, `OnboardingWizard`, `MenuBarContent`, … |
+
+Mac-only `NavigationStack` wrappers: Today, Live, Settings (`RootView`).
+
 ## Redesign principles (draft — refine with Mobbin)
 
 - Evolve Liquid Metal: liquid scores + sky, not a generic health-app template.

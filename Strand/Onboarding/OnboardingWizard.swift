@@ -539,8 +539,18 @@ private struct ScanStep: View {
         StepShell(title: String(localized: "Find your strap"),
                   subtitle: live.bonded ? String(localized: "Bonded. You're set.") : String(localized: "Pick your strap below, then tap Scan. NOOP will find it.")) {
             VStack(spacing: 24) {
-                RadarSweep(active: scanning && !live.bonded, bonded: live.bonded)
-                    .frame(width: 220, height: 220)
+                PairingConnectionHero(
+                    phase: live.bonded ? .connected : (live.connected ? .connecting : (scanning ? .scanning : .scanning)),
+                    detail: live.bonded
+                        ? String(localized: "Your strap is ready. Live heart rate and history sync stay on your Mac.")
+                        : selectedModel.displayName
+                )
+                .frame(maxWidth: 440)
+
+                if !live.bonded && !live.connected {
+                    RadarSweep(active: scanning && !live.bonded, bonded: live.bonded)
+                        .frame(width: 180, height: 180)
+                }
 
                 statusLine
 
@@ -680,32 +690,18 @@ private struct BondedStep: View {
         StepShell {
             VStack(spacing: 26) {
                 Spacer()
-                ZStack {
-                    Circle()
-                        .fill(StrandPalette.statusPositive)
-                        .frame(width: 160, height: 160)
-                        .blur(radius: 70)
-                        .opacity(bloom ? 0.5 : 0.0)
-                        .blendMode(.plusLighter)
-                    // A ring materialises — a taste of the signature component.
-                    RecoveryRing(score: 100, supporting: nil, diameter: 200, lineWidth: 14, showsLabel: false)
-                        .scaleEffect(bloom ? 1 : 0.7)
-                        .opacity(bloom ? 1 : 0)
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 44, weight: .bold))
-                        .foregroundStyle(StrandPalette.statusPositive)
-                        .scaleEffect(bloom ? 1 : 0.4)
-                        .opacity(bloom ? 1 : 0)
-                }
-                .frame(height: 210)
-
+                PairingConnectionHero(phase: .connected, detail: batteryLine)
+                    .opacity(bloom ? 1 : 0)
+                    .scaleEffect(bloom ? 1 : 0.92)
                 VStack(spacing: 8) {
                     Text("You're connected.")
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text(batteryLine)
+                    Text("Your thread starts here — recovery, strain, and sleep computed locally.")
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 400)
                 }
                 .opacity(bloom ? 1 : 0)
                 Spacer()
