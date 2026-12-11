@@ -66,6 +66,66 @@ extension KeyMetric {
     }
 }
 
+#if os(macOS)
+/// Live mini-preview for the Your Cards customise editor (sample values only).
+struct DashboardCardCustomizationPreview: View {
+    let card: DashboardCard
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: card.icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(card.customizationTint)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(card.title.uppercased())
+                    .font(StrandFont.overline)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .lineLimit(1)
+                Text(card.customizationSampleValue)
+                    .font(StrandFont.captionNumber)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(StrandPalette.surfaceRaised)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(StrandPalette.hairline, lineWidth: 0.8)
+                }
+        )
+    }
+}
+
+extension DashboardCard {
+    /// Illustrative value for customise previews — not live data.
+    fileprivate var customizationSampleValue: String {
+        switch self {
+        case .hrv: return "58 ms"
+        case .restingHr: return "52 bpm"
+        case .respiratory: return "14.8 rpm"
+        case .steps: return "8,420"
+        case .stepsAverage30: return "7,910"
+        case .stress: return "1.2"
+        case .fitnessAge: return "32 yrs"
+        case .vo2max: return "48"
+        case .vitality: return "84"
+        case .bloodOxygen: return "97%"
+        case .skinTemp: return "+0.2°"
+        case .sleep: return "7h 12m"
+        case .calories: return "2,180 kcal"
+        case .hydration: return "1.4 / 2.0 L"
+        case .coupled: return "Open"
+        case .coach: return "Ask"
+        }
+    }
+}
+#endif
+
 extension DashboardCard {
     var customizationTint: Color {
         switch self {

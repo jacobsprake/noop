@@ -163,6 +163,38 @@ struct ComingSoon: View {
     let what: LocalizedStringKey
     var symbol: String = "sparkles"
     var body: some View {
+        #if os(macOS)
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: symbol)
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(StrandPalette.accent)
+                .frame(width: 36, height: 36)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(StrandPalette.surfaceInset)
+                )
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Coming together")
+                    .font(StrandFont.headline)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(what)
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous)
+                .fill(StrandPalette.surfaceInset)
+                .overlay {
+                    RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous)
+                        .strokeBorder(StrandPalette.hairline, lineWidth: 1)
+                }
+        }
+        #else
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
                 .font(StrandFont.headline)
@@ -178,6 +210,7 @@ struct ComingSoon: View {
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         .frostedCardSurface()
+        #endif
     }
 }
 

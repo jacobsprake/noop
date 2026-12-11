@@ -364,7 +364,21 @@ private struct DashboardCardsCustomizationPage: View {
             tint: \.customizationTint,
             configurationLabel: { _ in nil },
             onConfigure: { _ in },
-            onReset: onReset
+            onReset: onReset,
+            useMacVisibilityToggle: {
+                #if os(macOS)
+                return true
+                #else
+                return false
+                #endif
+            }(),
+            rowPreview: {
+                #if os(macOS)
+                return { card in AnyView(DashboardCardCustomizationPreview(card: card)) }
+                #else
+                return nil
+                #endif
+            }()
         ) {
             EmptyView()
         }

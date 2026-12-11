@@ -25,6 +25,10 @@ where Item: Identifiable & Equatable, Options: View {
     /// Cards) keeps the single flat Available section. The Shown list stays flat — it is the user's own
     /// cross-origin order.
     var group: ((Item) -> String)? = nil
+    /// When true (macOS Your Cards), show a Switch instead of +/- for visibility.
+    var useMacVisibilityToggle: Bool = false
+    /// Optional live mini-preview rendered beside each row (macOS customise).
+    var rowPreview: ((Item) -> AnyView)? = nil
     @ViewBuilder let options: () -> Options
 
     var body: some View {
@@ -42,7 +46,9 @@ where Item: Identifiable & Equatable, Options: View {
                         isVisible: true,
                         canHide: draft.visible.count > (allowEmpty ? 0 : 1),
                         onConfigure: { onConfigure(item) },
-                        onVisibilityChange: { hide(item) }
+                        onVisibilityChange: { hide(item) },
+                        useVisibilityToggle: useMacVisibilityToggle,
+                        preview: rowPreview?(item)
                     )
                 }
                 .onMove(perform: moveVisible)
@@ -114,6 +120,8 @@ where Item: Identifiable & Equatable, Options: View {
         .background(StrandPalette.surfaceBase)
         #if os(iOS)
         .environment(\.editMode, .constant(.active))
+        #elseif os(macOS)
+        // Reorder grips are always visible on macOS lists with `.onMove` — no UIKit `editMode`.
         #endif
     }
 
@@ -129,7 +137,9 @@ where Item: Identifiable & Equatable, Options: View {
             isVisible: false,
             canHide: true,
             onConfigure: { onConfigure(item) },
-            onVisibilityChange: { show(item) }
+            onVisibilityChange: { show(item) },
+            useVisibilityToggle: useMacVisibilityToggle,
+            preview: rowPreview?(item)
         )
     }
 
@@ -174,9 +184,16 @@ private struct EditableLayoutRow: View {
     let canHide: Bool
     let onConfigure: () -> Void
     let onVisibilityChange: () -> Void
+    var useVisibilityToggle: Bool = false
+    var preview: AnyView? = nil
 
     var body: some View {
         HStack(spacing: NoopMetrics.space3) {
+            if let preview {
+                preview
+                    .frame(width: 148, height: 52)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
             RoundedRectangle(cornerRadius: NoopMetrics.space2, style: .continuous)
                 .fill(StrandPalette.surfaceInset)
                 .frame(width: NoopMetrics.space8, height: NoopMetrics.space8)
@@ -209,14 +226,27 @@ private struct EditableLayoutRow: View {
                     .accessibilityLabel(String(localized: "Edit \(title)"))
             }
 
-            Button(action: onVisibilityChange) {
-                Image(systemName: isVisible ? "minus.circle.fill" : "plus.circle.fill")
-                    .font(StrandFont.title2)
-                    .foregroundStyle(isVisible ? StrandPalette.textSecondary : StrandPalette.accent)
+            if useVisibilityToggle {
+                Toggle(isOn: Binding(
+                    get: { isVisible },
+                    set: { on in if on != isVisible { onVisibilityChange() } }
+                )) {
+                    EmptyView()
+                }
+                .toggleStyle(.switch)
+                .labelsHidden()
+                .disabled(isVisible && !canHide)
+                .accessibilityLabel(visibilityLabel)
+            } else {
+                Button(action: onVisibilityChange) {
+                    Image(systemName: isVisible ? "minus.circle.fill" : "plus.circle.fill")
+                        .font(StrandFont.title2)
+                        .foregroundStyle(isVisible ? StrandPalette.textSecondary : StrandPalette.accent)
+                }
+                .buttonStyle(.plain)
+                .disabled(isVisible && !canHide)
+                .accessibilityLabel(visibilityLabel)
             }
-            .buttonStyle(.plain)
-            .disabled(isVisible && !canHide)
-            .accessibilityLabel(visibilityLabel)
         }
         .contentShape(Rectangle())
         .listRowBackground(NoopChromeSurface())

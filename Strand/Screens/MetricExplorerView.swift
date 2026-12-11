@@ -1329,57 +1329,7 @@ struct MetricDetailView: View {
                 // well — never over the chart below.
                 HStack {
                     Spacer(minLength: 0)
-                    if let fraction, let v = value {
-                        VStack(spacing: 10) {
-                            ZStack {
-                                // The big hero vessel stays live (animated) — the one sloshing gauge on the
-                                // screen, exactly like the hero gauges on Today.
-                                LiquidVessel(value: heroAnimatedFraction, tint: domain.bright, animated: true)
-                                    .frame(width: 188, height: 188)
-                                    .accessibilityHidden(true)
-                                VStack(spacing: 2) {
-                                    CountUpNumber(value: v, font: StrandFont.rounded(48))
-                                        .foregroundStyle(.white)
-                                        .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-                                    if !metric.unit.isEmpty {
-                                        Text(metric.unit)
-                                            .font(StrandFont.footnote)
-                                            .foregroundStyle(.white.opacity(0.85))
-                                            .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
-                                    }
-                                }
-                                .allowsHitTesting(false)
-                            }
-                            Text(asOf)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        // One VoiceOver stop for the hero read-out (the vessel is decorative above).
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(heroValue), \(asOf)")
-                    } else if let v = value {
-                        VStack(spacing: 6) {
-                            CountUpText(value: v, format: { fmt($0) },
-                                        font: StrandFont.number(54),
-                                        color: StrandPalette.textPrimary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.5)
-                            Text(asOf)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        .padding(.vertical, 18)
-                    } else {
-                        VStack(spacing: 6) {
-                            Text(heroValue)
-                                .font(StrandFont.number(54))
-                                .foregroundStyle(StrandPalette.textPrimary)
-                            Text(asOf)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        .padding(.vertical, 18)
-                    }
+                    heroScoreReadout(value: value, fraction: fraction, asOf: asOf, heroValue: heroValue, domain: domain)
                     Spacer(minLength: 0)
                 }
 
@@ -1412,6 +1362,85 @@ struct MetricDetailView: View {
             withAnimation(.easeOut(duration: 0.9)) {
                 heroAnimatedFraction = fraction ?? 0
             }
+        }
+    }
+
+    @ViewBuilder
+    private func heroScoreReadout(value: Double?,
+                                  fraction: Double?,
+                                  asOf: String,
+                                  heroValue: String,
+                                  domain: DomainTheme) -> some View {
+        #if os(macOS)
+        if metric.key == "recovery", let v = value {
+            PremiumMetricDetailHero(kind: .recovery(score: v, asOf: asOf))
+                .frame(maxWidth: 560)
+        } else if metric.key == "strain", let v = value {
+            let display = UnitFormatter.effortValue(v, scale: effortScale)
+            let scaleMax = effortScale == .whoop ? 21.0 : 100.0
+            PremiumMetricDetailHero(kind: .strain(displayValue: display, scaleMax: scaleMax, asOf: asOf))
+                .frame(maxWidth: 560)
+        } else {
+            classicHeroScoreReadout(value: value, fraction: fraction, asOf: asOf, heroValue: heroValue, domain: domain)
+        }
+        #else
+        classicHeroScoreReadout(value: value, fraction: fraction, asOf: asOf, heroValue: heroValue, domain: domain)
+        #endif
+    }
+
+    @ViewBuilder
+    private func classicHeroScoreReadout(value: Double?,
+                                         fraction: Double?,
+                                         asOf: String,
+                                         heroValue: String,
+                                         domain: DomainTheme) -> some View {
+        if let fraction, let v = value {
+            VStack(spacing: 10) {
+                ZStack {
+                    LiquidVessel(value: heroAnimatedFraction, tint: domain.bright, animated: true)
+                        .frame(width: 188, height: 188)
+                        .accessibilityHidden(true)
+                    VStack(spacing: 2) {
+                        CountUpNumber(value: v, font: StrandFont.rounded(48))
+                            .foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
+                        if !metric.unit.isEmpty {
+                            Text(metric.unit)
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(.white.opacity(0.85))
+                                .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
+                        }
+                    }
+                    .allowsHitTesting(false)
+                }
+                Text(asOf)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(heroValue), \(asOf)")
+        } else if let v = value {
+            VStack(spacing: 6) {
+                CountUpText(value: v, format: { fmt($0) },
+                            font: StrandFont.number(54),
+                            color: StrandPalette.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(asOf)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
+            .padding(.vertical, 18)
+        } else {
+            VStack(spacing: 6) {
+                Text(heroValue)
+                    .font(StrandFont.number(54))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(asOf)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
+            .padding(.vertical, 18)
         }
     }
 

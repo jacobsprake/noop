@@ -133,6 +133,7 @@ struct SettingsView: View {
     @AppStorage(AppLanguage.storageKey) private var appLanguageRaw = AppLanguage.system.rawValue
     // Chart colour style: Titanium (brand) or Classic (throwback red→green). Re-colours gauges + charts.
     @AppStorage(ChartStyle.storageKey) private var chartStyleRaw = ChartStyle.titanium.rawValue
+    @AppStorage(CanvasTone.storageKey) private var canvasToneRaw = CanvasTone.neutral.rawValue
     // Sleep tab stage-CHART shape: Classic per-stage rows, or the WHOOP-style stepped hypnogram Filled/Ribbon.
     @AppStorage(SleepChartStyle.storageKey) private var sleepChartStyleRaw = SleepChartStyle.classic.rawValue
     // Chrome accent colour (mint / WHOOP blue / custom). Chrome only — never the data colour worlds.
@@ -1075,7 +1076,8 @@ struct SettingsView: View {
                     accent: AccentColor.resolve(accentRaw),
                     chart: ChartStyle.resolve(chartStyleRaw),
                     backdrop: showDayCycleBackground,
-                    cardOpacity: cardOpacityPercent)
+                    cardOpacity: cardOpacityPercent,
+                    canvasTone: CanvasTone.resolve(canvasToneRaw))
             },
             set: { preset in
                 guard let r = preset.recipe else { return }   // .custom → no-op
@@ -1083,6 +1085,7 @@ struct SettingsView: View {
                 chartStyleRaw = r.chart.rawValue
                 showDayCycleBackground = r.backdrop
                 cardOpacityPercent = r.cardOpacity
+                canvasToneRaw = r.canvasTone.rawValue
             }
         )
     }

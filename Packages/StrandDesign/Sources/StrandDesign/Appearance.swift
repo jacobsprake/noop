@@ -165,12 +165,43 @@ public extension View {
 /// is NO stored "current theme" — it's DERIVED from the live prefs via [matching], so tweaking any one
 /// control simply resolves to `.custom`. Theme MODE (System/Light/Dark) is independent and never bundled.
 /// Twin of Kotlin `ThemePreset`.
+/// Light-mode canvas warmth (cream paper vs neutral grey). Independent of chart/accent presets;
+/// the **Warm** theme preset selects `.warm` alongside mint + Titanium charts.
+public enum CanvasTone: String, CaseIterable, Identifiable, Sendable {
+    case neutral
+    case warm
+
+    public var id: String { rawValue }
+    public static let storageKey = "canvas.tone"
+    /// Set at the app root from `@AppStorage` — read by `StrandPalette` surface tokens.
+    public static var current: CanvasTone = .neutral
+
+    public var label: String {
+        switch self {
+        case .neutral: return String(localized: "Neutral", bundle: .module)
+        case .warm:    return String(localized: "Warm", bundle: .module)
+        }
+    }
+
+    public static func resolve(_ raw: String) -> CanvasTone { CanvasTone(rawValue: raw) ?? .neutral }
+}
+
+public extension View {
+  /// Applies the warm/neutral canvas tone and keys content so a change re-renders surfaces.
+    func canvasTone(_ raw: String) -> some View {
+        CanvasTone.current = CanvasTone.resolve(raw)
+        return self.id("noop.canvas.\(raw)")
+    }
+}
+
 public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
     case mint       // brand default: mint accent, Titanium charts, backdrop on, solid cards
     case ocean      // WHOOP-blue accent, Titanium charts, backdrop on, solid
     case classic    // WHOOP-blue accent, Classic throwback charts, backdrop on, solid
     case midnight   // mint accent, Titanium charts, backdrop OFF (plain canvas), solid
     case frosted    // mint accent, Titanium charts, backdrop on, translucent cards
+    /// Gentler Streak–inspired warm light canvas (Mobbin ref 04) with mint chrome + Titanium data.
+    case warm
     case custom     // sentinel: the live combination matches no preset
 
     public var id: String { rawValue }
@@ -182,6 +213,7 @@ public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
         case .classic:  return String(localized: "Classic", bundle: .module)
         case .midnight: return String(localized: "Midnight", bundle: .module)
         case .frosted:  return String(localized: "Frosted", bundle: .module)
+        case .warm:     return String(localized: "Warm", bundle: .module)
         case .custom:   return String(localized: "Custom", bundle: .module)
         }
     }
@@ -194,6 +226,16 @@ public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
         public let chart: ChartStyle
         public let backdrop: Bool
         public let cardOpacity: Int
+        public let canvasTone: CanvasTone
+
+        public init(accent: AccentColor, chart: ChartStyle, backdrop: Bool, cardOpacity: Int,
+                    canvasTone: CanvasTone = .neutral) {
+            self.accent = accent
+            self.chart = chart
+            self.backdrop = backdrop
+            self.cardOpacity = cardOpacity
+            self.canvasTone = canvasTone
+        }
     }
 
     public var recipe: Recipe? {
@@ -203,6 +245,8 @@ public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
         case .classic:  return Recipe(accent: .whoopBlue, chart: .classic,  backdrop: true,  cardOpacity: 100)
         case .midnight: return Recipe(accent: .mint,      chart: .titanium, backdrop: false, cardOpacity: 100)
         case .frosted:  return Recipe(accent: .mint,      chart: .titanium, backdrop: true,  cardOpacity: 85)
+        case .warm:     return Recipe(accent: .mint,      chart: .titanium, backdrop: true,  cardOpacity: 100,
+                                      canvasTone: .warm)
         case .custom:   return nil
         }
     }
@@ -214,10 +258,12 @@ public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
 
     /// Which preset the live prefs correspond to, or `.custom` when none match.
     public static func matching(accent: AccentColor, chart: ChartStyle,
-                                backdrop: Bool, cardOpacity: Int) -> ThemePreset {
+                                backdrop: Bool, cardOpacity: Int,
+                                canvasTone: CanvasTone = .neutral) -> ThemePreset {
         for p in selectable {
             if let r = p.recipe, r.accent == accent, r.chart == chart,
-               r.backdrop == backdrop, r.cardOpacity == cardOpacity {
+               r.backdrop == backdrop, r.cardOpacity == cardOpacity,
+               r.canvasTone == canvasTone {
                 return p
             }
         }

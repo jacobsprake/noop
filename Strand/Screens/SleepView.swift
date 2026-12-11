@@ -931,7 +931,15 @@ struct SleepView: View {
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
+                #if os(macOS)
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    PremiumSleepStagesInsight(restorativeMinutes: stages.deep + stages.rem,
+                                              asleepMinutes: stages.asleep)
+                    stageTimeline(stages, intervals: intervals, night: night)
+                }
+                #else
                 stageTimeline(stages, intervals: intervals, night: night)
+                #endif
             }
         }
     }
@@ -971,7 +979,14 @@ struct SleepView: View {
                     // Oura/Garmin three things in one card disagreed. Ramp-aware rows name and colour every
                     // stage correctly, which IS the key; a legend above a correct key is the redundancy
                     // that was reported.
+                    #if os(macOS)
+                    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                        PremiumSleepStagesInsight(restorativeMinutes: s.deep + s.rem, asleepMinutes: s.asleep)
+                        stageBreakdownRows(s, palette: style.stagePalette)
+                    }
+                    #else
                     stageBreakdownRows(s, palette: style.stagePalette)
+                    #endif
             }
         )
     }

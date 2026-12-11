@@ -87,10 +87,26 @@ public enum StrandPalette {
 
     // MARK: Surfaces — deep navy canvas, tinted frosted cards
     // Background is a near-black navy (NOT pure black); cards float just above it.
-    public static let surfaceBase    = NoopVisualStyle.canvas
-    public static let surfaceRaised  = NoopVisualStyle.surface
+    /// Reads `CanvasTone.current` (set at the app root). Warm light mode uses a cream paper canvas.
+    public static var surfaceBase: Color {
+        switch CanvasTone.current {
+        case .warm:    return Color(light: "#F4EDE1", dark: "#1D1E23")
+        case .neutral: return NoopVisualStyle.canvas
+        }
+    }
+    public static var surfaceRaised: Color {
+        switch CanvasTone.current {
+        case .warm:    return Color(light: "#FFFCF7", dark: "#2A2C34")
+        case .neutral: return NoopVisualStyle.surface
+        }
+    }
     public static let surfaceOverlay = NoopVisualStyle.surfaceTop
-    public static let surfaceInset   = NoopVisualStyle.inset
+    public static var surfaceInset: Color {
+        switch CanvasTone.current {
+        case .warm:    return Color(light: "#EDE4D6", dark: "#23252C")
+        case .neutral: return NoopVisualStyle.inset
+        }
+    }
     public static let hairline       = NoopVisualStyle.border
     public static let hairlineStrong = NoopVisualStyle.borderHighlight
 

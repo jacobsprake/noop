@@ -21,6 +21,7 @@ xcodebuild \
   -destination 'platform=macOS' \
   -derivedDataPath "$DERIVED" \
   CODE_SIGN_IDENTITY="-" \
+  CODE_SIGNING_REQUIRED=NO \
   build
 
 if [[ ! -d "$PRODUCT" ]]; then
