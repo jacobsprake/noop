@@ -19,6 +19,7 @@ enum RedesignDemoHarness {
         case strain
         case sleep
         case trends
+        case heatmaps
         case customise
         case settings
         case pairing
@@ -92,6 +93,8 @@ enum RedesignDemoHarness {
 
   static var focusSettingsAppearance: Bool { navigation == .settings }
 
+  static var openHeatmapGallery: Bool { navigation == .heatmaps }
+
   static func applyLaunchDefaults() {
     guard isActive else { return }
     UserDefaults.standard.set(true, forKey: "noop.onboarded")
@@ -108,7 +111,7 @@ enum RedesignDemoHarness {
     case .todayLight:
       UserDefaults.standard.set(AppearanceMode.light.rawValue, forKey: AppearanceMode.storageKey)
       UserDefaults.standard.set(CanvasTone.warm.rawValue, forKey: CanvasTone.storageKey)
-    case .settings, .recovery, .strain, .sleep, .trends, .customise, .live, .today, .pairing, nil:
+    case .settings, .recovery, .strain, .sleep, .trends, .heatmaps, .customise, .live, .today, .pairing, nil:
       UserDefaults.standard.set(AppearanceMode.dark.rawValue, forKey: AppearanceMode.storageKey)
       UserDefaults.standard.set(CanvasTone.neutral.rawValue, forKey: CanvasTone.storageKey)
     }
@@ -138,7 +141,7 @@ enum RedesignDemoHarness {
     case .sleep:
       selection = .sleep
       if let g = NavGroup.group(containing: .sleep) { expanded.insert(g.id) }
-    case .trends:
+    case .trends, .heatmaps:
       selection = .trends
       if let g = NavGroup.group(containing: .trends) { expanded.insert(g.id) }
     case .settings:

@@ -91,6 +91,13 @@ targets:
       # The stress screen is shared with iOS and prints levels through the widget's parity formatter,
       # so its Foundation-only trace model belongs to the macOS app module as well.
       - StrandiOSShared/StressTrace.swift
+      - StrandiOSShared/WidgetSnapshot.swift
+      - StrandiOSShared/HrTrace.swift
+      - StrandiOSShared/WidgetTelemetry.swift
+      - StrandiOSShared/AppGroupSuite.swift
+      - StrandiOSShared/HeatmapWidgetSnapshot.swift
+      - StrandiOSShared/HeatmapWidgetKinds.swift
+      - StrandiOS/Widgets/WidgetPublish.swift
     # Oura BYO-app OAuth credentials. OuraConfig.xcconfig is a tracked wrapper that optionally
     # includes the untracked, gitignored Strand/Oura/OuraSecrets.xcconfig (template at
     # OuraSecrets.example.xcconfig) — absent secrets leave the $(OURA_*) references in the
@@ -105,6 +112,7 @@ targets:
         CFBundleDisplayName: Arken
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "198"
+        AppGroupIdentifier: "$(APP_GROUP_ID)"
         LSMinimumSystemVersion: "13.0"
         LSApplicationCategoryType: public.app-category.healthcare-fitness
         NSBluetoothAlwaysUsageDescription: "Arken connects directly to your WHOOP strap over Bluetooth to read heart rate, R-R intervals, battery, and sensor data locally on your Mac. Nothing leaves your device."
@@ -135,6 +143,8 @@ targets:
         # re-sign), so this matters only for a SIGNED/sandboxed build (where the sandbox
         # otherwise blocks the Coach's request — #128). Data path stays network-free.
         com.apple.security.network.client: true
+        # App Group is enabled only for Development-signed builds (see Strand/Resources/Strand.signed.entitlements).
+        # Ad-hoc installs omit it so Xcode can build without a team certificate; widgets then show placeholders.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).noop.staging
@@ -158,6 +168,44 @@ targets:
       - package: ZIPFoundation
       - package: OuraProtocol
       - package: PolarProtocol
+      - target: ArkenMacWidgets
+        embed: true
+        codeSign: true
+
+  # macOS desktop / Notification Centre widgets (WidgetKit, macOS 14+).
+  ArkenMacWidgets:
+    type: app-extension
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: ArkenMacWidgets
+        excludes:
+          - "ArkenWidgets.entitlements"
+      - StrandiOSShared/AppGroupSuite.swift
+      - StrandiOSShared/HeatmapWidgetSnapshot.swift
+      - StrandiOSShared/HeatmapWidgetKinds.swift
+    info:
+      path: ArkenMacWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Arken
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "198"
+        AppGroupIdentifier: "$(APP_GROUP_ID)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ArkenMacWidgets/ArkenWidgets.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).noop.staging.widgets
+        PRODUCT_NAME: ArkenWidgets
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: NO
+    dependencies:
+      - package: StrandDesign
+
   StrandTests:
     type: bundle.unit-test
     platform: macOS

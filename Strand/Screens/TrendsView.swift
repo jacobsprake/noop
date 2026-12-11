@@ -13,6 +13,7 @@ import Foundation
 // recovery YearHeatStrip in a NoopCard. No hand-sized cards anywhere.
 
 struct TrendsView: View {
+    @State private var showHeatmapGallery = false
     @EnvironmentObject var repo: Repository
     @Environment(\.locale) private var locale
     // NOTE: deliberately does NOT observe LiveState — Trends shows historical data only, and
@@ -283,9 +284,20 @@ struct TrendsView: View {
         #if os(macOS)
         // Register the value routes at THIS stack's root; on iOS the tab shell's stack registers
         // them instead (once per stack — a double registration double-pushes, #38).
-        NavigationStack { scaffold.tabRouteDestinations() }
+        NavigationStack {
+            scaffold.tabRouteDestinations()
+                .navigationDestination(isPresented: $showHeatmapGallery) {
+                    HeatmapGalleryView()
+                }
+        }
+        .onAppear {
+            if RedesignDemoHarness.openHeatmapGallery { showHeatmapGallery = true }
+        }
         #else
         scaffold
+            .navigationDestination(isPresented: $showHeatmapGallery) {
+                HeatmapGalleryView()
+            }
         #endif
     }
 
@@ -326,6 +338,7 @@ struct TrendsView: View {
                         // chart behind an honest "needs N more days" state until enough history exists.
                         TrainingLoadCard(days: repo.days)
                             .staggeredAppear(index: 5)
+                        heatmapLink
                         yearStrip
                             .staggeredAppear(index: 6)
                         exportReportRow
@@ -768,6 +781,29 @@ struct TrendsView: View {
         NavigationLink(value: TabRoute.metric(metricKey)) { card }
             .buttonStyle(LiquidPressStyle())
             .accessibilityHint(Text(String(localized: "Opens the full \(accessibilityTitle) metric.")))
+    }
+
+    // MARK: Metric heatmaps (GitHub-style calendar)
+
+    private var heatmapLink: some View {
+        Button { showHeatmapGallery = true } label: {
+            NoopCard(tint: StrandPalette.chargeColor) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Calendar heatmaps")
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text("Sleep, recovery, strain, HRV, steps, and journal — by day.")
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Year heat-strip

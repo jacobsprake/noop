@@ -54,5 +54,6 @@ capture "$REPO_SHOTS/07-Customise-Dark.png" "customise"
 capture "$REPO_SHOTS/08-Settings-Appearance-Dark.png" "settings"
 capture "$REPO_SHOTS/09-Today-Warm-Light.png" "today-light"
 capture "$REPO_SHOTS/10-Pairing-Dark.png" "pairing"
+capture "$REPO_SHOTS/14-Arken-Heatmaps-Recovery-Year.png" "heatmaps"
 
-echo "✓ Wrote 10 window PNGs to $DESKTOP and $REPO_SHOTS"
+echo "✓ Wrote 11 window PNGs to $DESKTOP and $REPO_SHOTS"
