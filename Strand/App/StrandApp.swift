@@ -5,6 +5,9 @@ import UserNotifications
 @main
 struct StrandApp: App {
     init() {
+        #if DEBUG
+        RedesignDemoHarness.applyLaunchDefaults()
+        #endif
         StrandBundledTypography.install()
         // #1008: pin the pre-change Overnight-only default for existing installs before
         // anything reads it. Idempotent; a no-op on fresh installs and after the first launch.

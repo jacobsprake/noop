@@ -468,6 +468,20 @@ struct LiquidTodayView: View {
             DashboardCardPrefs.migrateLegacyStepsAverage()
             await load()
         }
+        #if DEBUG
+        .onAppear {
+            if RedesignDemoHarness.navigation == .today || RedesignDemoHarness.navigation == .todayLight {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                    proxy.scrollTo(Self.topAnchorID, anchor: .top)
+                }
+            }
+            if RedesignDemoHarness.openTodayCustomization {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    customizationDestination = .yourCards
+                }
+            }
+        }
+        #endif
         .sheet(item: $guideSection) { section in
             NavigationStack { ScoringGuideView(initialSection: section, onClose: { guideSection = nil }) }
         }

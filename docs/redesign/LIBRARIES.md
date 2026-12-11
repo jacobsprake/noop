@@ -24,4 +24,4 @@ Native SwiftUI app — React/CSS/JS libraries are **ported as visual patterns**,
 ## Build artifacts
 
 - Ad-hoc staging app: `scripts/package-macos-staging.sh` → `~/Desktop/NOOP-Redesign.zip`
-- Screenshots: `scripts/capture-redesign-screenshots.sh` → Desktop and `docs/redesign/screenshots/`
+- Screenshots: `scripts/capture-redesign-screenshots.sh` builds Debug **NOOP Staging**, launches with `--demo-redesign` (isolated DB under the app sandbox at `Application Support/RedesignDemo`, never the production OpenWhoop tree), captures the main window with `CGWindowListCreateImage`, then quits. Output: Desktop and `docs/redesign/screenshots/` (10 PNGs incl. warm-light Today).

@@ -304,8 +304,17 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
         }
+        .onAppear {
+            #if DEBUG
+            RedesignDemoHarness.configureWindow()
+            RedesignDemoHarness.applyNavigation(selection: &selection, expanded: &expandedGroups)
+            #endif
+        }
         .task {
             await repo.refresh()
+            #if DEBUG
+            await RedesignDemoHarness.captureAndQuitIfRequested()
+            #endif
             // Backup & Sync: on-launch catch-up. Gated on the auto toggle being ON (default OFF). A
             // whole-DB ZIP can be 100MB+, so it must never block startup: fire it in a DETACHED,
             // utility-priority task AFTER the launch-critical refresh, fully off the main actor (the
@@ -486,7 +495,7 @@ struct RootView: View {
         case .live: liveDetail
         case .breathe: BreathingView()
         case .intervals: IntervalTimerView()
-        case .explore: MetricExplorerView()
+        case .explore: exploreDetail
         case .compare: CompareView()
         case .insights: InsightsView()
         case .sleep: SleepView()
@@ -518,6 +527,21 @@ struct RootView: View {
     // same way MetricExplorerView wraps itself because "Explore is a standalone detail pane, so it owns
     // its NavigationStack". iOS already wraps each tab in a NavigationStack via RootTabView, so this is
     // macOS-only and leaves iOS untouched (TodayView's `.toolbar` stays on its own view body either way).
+    @ViewBuilder private var exploreDetail: some View {
+        #if DEBUG
+        if let key = RedesignDemoHarness.exploreDetailMetricKey,
+           let metric = MetricCatalog.all.first(where: { $0.key == key }) {
+            NavigationStack {
+                MetricDetailView(metric: metric)
+            }
+        } else {
+            MetricExplorerView()
+        }
+        #else
+        MetricExplorerView()
+        #endif
+    }
+
     @ViewBuilder private var todayDetail: some View {
         #if os(macOS)
         NavigationStack {

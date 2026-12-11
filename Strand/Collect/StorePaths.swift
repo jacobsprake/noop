@@ -2,6 +2,14 @@ import Foundation
 enum StorePaths {
     /// `<AppSupport>/OpenWhoop/whoop.sqlite`, creating the directory if needed.
     static func defaultDatabasePath() throws -> String {
+        #if DEBUG
+        if let isolated = RedesignDemoHarness.isolatedStoreDirectory {
+            let fm = FileManager.default
+            let base = isolated.appendingPathComponent("OpenWhoop", isDirectory: true)
+            try fm.createDirectory(at: base, withIntermediateDirectories: true)
+            return base.appendingPathComponent("whoop.sqlite").path
+        }
+        #endif
         let fm = FileManager.default
         let appSupport = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                     appropriateFor: nil, create: true)

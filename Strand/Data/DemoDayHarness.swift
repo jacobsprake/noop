@@ -63,6 +63,11 @@ enum DemoDayHarness {
         guard let flagIdx = args.firstIndex(of: "--demo-hour"),
               args.index(after: flagIdx) < args.endIndex,
               let wanted = Int(args[args.index(after: flagIdx)]) else { return }
+        pin(hour: wanted)
+    }
+
+    /// Pin a frame directly (e.g. redesign demo default) without mutating launch args.
+    static func pin(hour wanted: Int) {
         guard !frames.isEmpty else { return }
         active = frames.first(where: { $0.hour == wanted })
             ?? frames.min(by: { abs($0.hour - wanted) < abs($1.hour - wanted) })

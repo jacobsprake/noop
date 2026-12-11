@@ -462,11 +462,12 @@ final class AppModel: ObservableObject {
             // DEBUG-only: when launched with `--demo-seed`, populate a deterministic synthetic
             // dataset so an empty simulator/dev build can walk every screen (verification + marketing
             // screenshots). No-op in Release (whole seeder is #if DEBUG) and once data already exists.
-            if AppleDemoSeeder.requested, let store = await self.repo.storeHandle() {
+            if RedesignDemoHarness.shouldSeedDemoData, let store = await self.repo.storeHandle() {
                 await AppleDemoSeeder.seedIfRequested(into: store)
                 // Give the demo a plausible strap battery so the Today header badge renders (the live
                 // battery is runtime-only and nil without a connected strap).
                 self.live.batteryPct = 68
+                RedesignDemoHarness.applyLivePresentationMocks(live: self.live)
             }
             #endif
             await self.repo.refresh()                          // surface any imported data at once

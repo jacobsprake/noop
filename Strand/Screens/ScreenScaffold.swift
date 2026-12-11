@@ -11,6 +11,8 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     /// (the standard iPhone gesture for a data dashboard). Defaults to nil so callers that
     /// don't opt in are unaffected — and on macOS `.refreshable` surfaces no affordance.
     var onRefresh: (() async -> Void)? = nil
+    /// When set, scrolls to this anchor id shortly after appear (demo / deep-link).
+    var scrollToOnAppear: String? = nil
     /// Lazily materialise the content column. When `true` the inner stack is a `LazyVStack`,
     /// so a screen whose content ends in a long `ForEach` only builds the cards on screen
     /// rather than all of them up-front — the fix for Intelligence "ALL" freezing on an
@@ -93,6 +95,13 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             withAnimation(.easeOut(duration: 0.35)) { proxy.scrollTo(screenScaffoldTopAnchorID, anchor: .top) }
         }
         #endif
+        .onAppear {
+            guard let anchor = scrollToOnAppear else { return }
+            let delay: TimeInterval = anchor == "noop-settings-appearance" || anchor == "noop-sleep-hypnogram" ? 1.35 : 0.45
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                withAnimation(.easeOut(duration: 0.35)) { proxy.scrollTo(anchor, anchor: .top) }
+            }
+        }
         }
     }
 
@@ -136,10 +145,11 @@ extension ScreenScaffold where Trailing == EmptyView {
     /// Convenience init for the common case with no header trailing element — keeps every existing
     /// call site (which never passed `trailing`) source-compatible.
     init(title: LocalizedStringKey?, subtitle: LocalizedStringKey? = nil,
-         onRefresh: (() async -> Void)? = nil, lazy: Bool = false, topBackground: AnyView? = nil,
+         onRefresh: (() async -> Void)? = nil, scrollToOnAppear: String? = nil,
+         lazy: Bool = false, topBackground: AnyView? = nil,
          @ViewBuilder content: @escaping () -> Content) {
-        self.init(title: title, subtitle: subtitle, onRefresh: onRefresh, lazy: lazy,
-                  topBackground: topBackground, trailing: { EmptyView() }, content: content)
+        self.init(title: title, subtitle: subtitle, onRefresh: onRefresh, scrollToOnAppear: scrollToOnAppear,
+                  lazy: lazy, topBackground: topBackground, trailing: { EmptyView() }, content: content)
     }
 }
 

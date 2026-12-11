@@ -210,15 +210,22 @@ public struct PremiumMetricDetailHero: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(20)
+        .padding(22)
         .background {
-            ZStack {
-                PremiumMeshBackground(colors: [domain.color, StrandPalette.restDeep, domain.glow])
-                PremiumDotPattern(dotColor: StrandPalette.hairline.opacity(0.12))
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(StrandPalette.surfaceInset)
+                .overlay {
+                    PremiumMeshBackground(
+                        colors: [domain.color.opacity(0.35), StrandPalette.restDeep.opacity(0.25), .clear],
+                        opacity: 0.22
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(StrandPalette.hairline, lineWidth: 1)
+                }
         }
-        .premiumGlowCard(tint: domain.color, cornerRadius: 24)
         .padding(.vertical, 8)
     }
 

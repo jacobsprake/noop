@@ -29,7 +29,9 @@ enum AppleDemoSeeder {
 
     /// True when the process was launched asking for the demo seed (Xcode scheme arg or `simctl
     /// launch … --demo-seed`).
-    static var requested: Bool { CommandLine.arguments.contains("--demo-seed") }
+    static var requested: Bool {
+        CommandLine.arguments.contains("--demo-seed") || CommandLine.arguments.contains("--demo-redesign")
+    }
 
     /// Seed only if requested AND the store is empty. Safe to call on every launch.
     static func seedIfRequested(into store: WhoopStore) async {

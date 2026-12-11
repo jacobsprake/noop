@@ -162,7 +162,19 @@ struct SleepView: View {
                        // syncing note now own `live` in their own leaves), so a 1 Hz HR tick no longer
                        // re-evaluates this heavy body.
                        onRefresh: { await repo.refresh() },
-                       lazy: true,
+                       scrollToOnAppear: {
+                           #if DEBUG
+                           RedesignDemoHarness.navigation == .sleep ? "noop-sleep-hypnogram" : nil
+                           #else
+                           nil
+                           #endif
+                       }(),
+                       lazy: {
+                           #if DEBUG
+                           if RedesignDemoHarness.navigation == .sleep { return false }
+                           #endif
+                           return true
+                       }(),
                        topBackground: resolved == nil ? nil : AnyView(sleepNightTopBackground)) {
             Group {
                 if let resolved {
@@ -909,6 +921,7 @@ struct SleepView: View {
                 ouraRawStagesNote
             }
         }
+        .id("noop-sleep-hypnogram")
         // WHOOP top-chart data (ryanAtriumAi #988): 1-min sleeping-HR buckets for THIS night, reloaded
         // only when the displayed night changes (same `.task(id:)` pattern the other per-night loads use).
         .task(id: night.session.startTs) {
