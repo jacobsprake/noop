@@ -165,14 +165,8 @@ struct ComingSoon: View {
     var body: some View {
         #if os(macOS)
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(StrandPalette.accent)
-                .frame(width: 36, height: 36)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(StrandPalette.surfaceInset)
-                )
+            NoopLottieView(.empty, size: CGSize(width: 44, height: 44))
+                .frame(width: 44, height: 44)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
                 Text("Coming together")
@@ -186,14 +180,7 @@ struct ComingSoon: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous)
-                .fill(StrandPalette.surfaceInset)
-                .overlay {
-                    RoundedRectangle(cornerRadius: NoopVisualStyle.cardRadius, style: .continuous)
-                        .strokeBorder(StrandPalette.hairline, lineWidth: 1)
-                }
-        }
+        .premiumGlowCard(tint: StrandPalette.accent, cornerRadius: NoopVisualStyle.cardRadius)
         #else
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
@@ -226,6 +213,7 @@ struct SyncingHistoryNote: View {
 
     var body: some View {
         HStack(spacing: 10) {
+            NoopLottieView(.sync, size: CGSize(width: 28, height: 28))
             StatePill("Syncing strap history…", tone: .accent, pulsing: true)
             if chunks > 0 {
                 Text("\(chunks) chunks pulled")

@@ -19,6 +19,7 @@ enum RedesignScreenshotHarness {
 
     @MainActor
     static func captureAll() throws -> [URL] {
+        StrandBundledTypography.install()
         let dir = outputDirectory
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         lastOutputDirectory = dir
@@ -194,7 +195,7 @@ enum RedesignScreenshotHarness {
 
     static var pairingPreview: some View {
         PairingConnectionHero(
-            phase: .connecting,
+            phase: .scanning,
             detail: "Keep your strap nearby. NOOP only talks to your Mac over Bluetooth — nothing is uploaded."
         )
         .padding(40)

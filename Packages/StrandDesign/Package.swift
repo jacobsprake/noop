@@ -10,9 +10,15 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [.macOS(.v13), .iOS(.v16), .watchOS(.v10)],
     products: [.library(name: "StrandDesign", targets: ["StrandDesign"])],
-    dependencies: [],
+    dependencies: [
+        .package(url: "https://github.com/airbnb/lottie-ios.git", from: "4.5.0"),
+    ],
     targets: [
-        .target(name: "StrandDesign", resources: [.process("Resources")]),
+        .target(
+            name: "StrandDesign",
+            dependencies: [.product(name: "Lottie", package: "lottie-ios")],
+            resources: [.process("Resources")]
+        ),
         .testTarget(name: "StrandDesignTests", dependencies: ["StrandDesign"]),
     ]
 )

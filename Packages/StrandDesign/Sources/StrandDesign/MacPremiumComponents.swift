@@ -210,6 +210,15 @@ public struct PremiumMetricDetailHero: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(20)
+        .background {
+            ZStack {
+                PremiumMeshBackground(colors: [domain.color, StrandPalette.restDeep, domain.glow])
+                PremiumDotPattern(dotColor: StrandPalette.hairline.opacity(0.12))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .premiumGlowCard(tint: domain.color, cornerRadius: 24)
         .padding(.vertical, 8)
     }
 
@@ -356,9 +365,9 @@ public struct PairingConnectionHero: View {
     public var body: some View {
         VStack(spacing: 22) {
             HStack(spacing: 28) {
-                deviceTile(symbol: "iphone", label: "NOOP")
+                deviceTile(icon: nil, systemSymbol: "iphone", label: "NOOP")
                 connectionBridge
-                deviceTile(symbol: "waveform.path.ecg", label: "Strap")
+                deviceTile(icon: .bluetooth, systemSymbol: "waveform.path.ecg", label: "Strap")
             }
             VStack(spacing: 6) {
                 Text(statusTitle)
@@ -402,36 +411,68 @@ public struct PairingConnectionHero: View {
             Capsule()
                 .fill(bridgeColor.opacity(phase == .connected ? 1 : 0.5))
                 .frame(width: phase == .connected ? 72 : 52, height: 3)
-            if phase == .connected {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(.white)
+            bridgeMoment
+        }
+        .frame(width: 96, height: 88)
+    }
+
+    @ViewBuilder
+    private var bridgeMoment: some View {
+        #if os(macOS) || os(iOS)
+        switch phase {
+        case .connected:
+            ZStack {
+                NoopLottieView(.success, loopMode: .playOnce, size: CGSize(width: 72, height: 72))
+                LucideIconView(.check, size: 22, color: .white)
                     .padding(14)
                     .background(Circle().fill(bridgeColor))
                     .shadow(color: bridgeColor.opacity(0.6), radius: 12)
-            } else if phase == .connecting {
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(bridgeColor)
             }
+        case .connecting:
+            NoopLottieView(.connecting, size: CGSize(width: 80, height: 80))
+        case .scanning:
+            ProgressView()
+                .controlSize(.regular)
+                .tint(bridgeColor)
         }
-        .frame(width: 80)
+        #else
+        if phase == .connected {
+            Image(systemName: "checkmark")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(.white)
+                .padding(14)
+                .background(Circle().fill(bridgeColor))
+        } else if phase == .connecting {
+            ProgressView().controlSize(.small).tint(bridgeColor)
+        }
+        #endif
     }
 
-    private func deviceTile(symbol: String, label: String) -> some View {
+    private func deviceTile(icon: LucideIcon?, systemSymbol: String, label: String) -> some View {
         VStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(StrandPalette.surfaceInset)
-                .frame(width: 64, height: 88)
-                .overlay {
-                    Image(systemName: symbol)
-                        .font(.system(size: 28, weight: .medium))
-                        .foregroundStyle(StrandPalette.textSecondary)
+            Group {
+                let tile = RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(StrandPalette.surfaceInset)
+                    .frame(width: 64, height: 88)
+                    .overlay {
+                        if let icon {
+                            LucideIconView(icon, size: 28, color: StrandPalette.textSecondary)
+                        } else {
+                            Image(systemName: systemSymbol)
+                                .font(.system(size: 28, weight: .medium))
+                                .foregroundStyle(StrandPalette.textSecondary)
+                        }
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(StrandPalette.hairline, lineWidth: 1)
+                    }
+                if phase == .connecting {
+                    tile.premiumBorderBeam(tint: bridgeColor, cornerRadius: 16)
+                } else {
+                    tile
                 }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(StrandPalette.hairline, lineWidth: 1)
-                }
+            }
             Text(label)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -448,14 +489,20 @@ public struct PremiumCalmEmptyState: View {
     }
 
     public var body: some View {
-        VStack(spacing: 12) {
-            Spacer(minLength: 40)
-            Text(message)
-                .font(StrandFont.rounded(20, weight: .medium))
-                .foregroundStyle(StrandPalette.textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
-            Spacer(minLength: 40)
+        ZStack {
+            PremiumDotPattern(dotColor: StrandPalette.hairline.opacity(0.15))
+            VStack(spacing: 16) {
+                Spacer(minLength: 40)
+                #if os(macOS) || os(iOS)
+                NoopLottieView(.empty, size: CGSize(width: 140, height: 140))
+                #endif
+                Text(message)
+                    .font(StrandFont.rounded(20, weight: .medium))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+                Spacer(minLength: 40)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
